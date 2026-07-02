@@ -2,7 +2,7 @@
 
 ## Part 1 – Bug Fixes
 
-### Bug 1 – GBP -> pence conversion missing
+### Bug 1 – Should convert a GBP amount to pence by multiplying by 100
 
 **File**
 
@@ -14,6 +14,6 @@ The conversion logic for converting GBP values to pence values was missing
 
 **Fix**
 
-Added the conversion logic
+Added the conversion logic to the `getPriceInPence` function
 
 ---

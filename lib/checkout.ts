@@ -22,28 +22,35 @@ export async function createCheckoutSession(
   jobTitle: string,
   email: string,
 ): Promise<string> {
-  const session = await stripe.checkout.sessions.create({
-    payment_method_types: ['card'],
-    mode: 'payment',
-    customer_email: email,
-    line_items: [
-      {
-        price_data: {
-          currency: 'gbp',
-          unit_amount: getPriceInPence(BASE_PRICE_GBP),
-          product_data: {
-            name: `Job Listing — ${jobTitle}`,
-            description: 'Single job posting on iPlace Global (30 days)',
-          },
-        },
-        quantity: 1,
-      },
-    ],
-    success_url: `${process.env.NEXT_PUBLIC_BASE_URL}/success?session_id={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${process.env.NEXT_PUBLIC_BASE_URL}/`,
-    metadata: { jobTitle, email },
-  });
+  let session = null;
 
+  try {
+    session = await stripe.checkout.sessions.create({
+      payment_method_types: ['card'],
+      mode: 'payment',
+      customer_email: email,
+      line_items: [
+        {
+          price_data: {
+            currency: 'gbp',
+            unit_amount: getPriceInPence(BASE_PRICE_GBP),
+            product_data: {
+              name: `Job Listing — ${jobTitle}`,
+              description: 'Single job posting on iPlace Global (30 days)',
+            },
+          },
+          quantity: 1,
+        },
+      ],
+      success_url: `${process.env.NEXT_PUBLIC_BASE_URL}/success?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${process.env.NEXT_PUBLIC_BASE_URL}/`,
+      metadata: { jobTitle, email },
+    });
+
+  } catch (error) {
+    throw new Error("Payment service unavailable");
+  }
+  
   if (!session.url) {
     throw new Error('Stripe did not return a checkout URL');
   }
