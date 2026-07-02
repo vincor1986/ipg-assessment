@@ -48,4 +48,6 @@ The checkout button was disabled during loading state, and the loading state was
 
 Inside the `handleCheckout` function, reset loading to `false` in failure cases
 
----
+## Part 2 – Design decision
+
+I chose to display the billing period selector as a tab with a sliding transition animation with the description below. I opted to send the `billingPeriod` variable to the API route handler, and recalculate prices on the server, so that the price couldn't be manipulated on the client-side. Using TypeScript union types ("monthly" | "annual") to ensure correct acceptable values for the `billingPeriod` variable, type-safe across all components and functions that use it.

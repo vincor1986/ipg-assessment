@@ -3,7 +3,7 @@ import { createCheckoutSession } from '@/lib/checkout';
 
 export async function POST(req: NextRequest) {
   const body = await req.json();
-  const { jobTitle, email } = body as { jobTitle: string; email: string };
+  const { jobTitle, email, billingPeriod } = body as { jobTitle: string; email: string, billingPeriod: "monthly" | "annual" };
 
   if (!jobTitle?.trim() || !email?.trim()) {
     return NextResponse.json(
@@ -13,7 +13,7 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const url = await createCheckoutSession(jobTitle, email);
+    const url = await createCheckoutSession(jobTitle, email, billingPeriod);
     return NextResponse.json({ url });
   } catch (err) {
     const message =

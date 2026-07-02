@@ -21,8 +21,13 @@ export function getPriceInPence(priceGbp: number): number {
 export async function createCheckoutSession(
   jobTitle: string,
   email: string,
+  billingPeriod: "monthly" | "annual",
 ): Promise<string> {
   let session = null;
+
+  const unitPrice_GBP = billingPeriod === "monthly" ? BASE_PRICE_GBP : BASE_PRICE_GBP * 10;
+
+  const description = billingPeriod === "monthly" ? 'Single job posting on iPlace Global (30 days)' : 'Single job posting on iPlace Global (1 year)';
 
   try {
     session = await stripe.checkout.sessions.create({
@@ -33,10 +38,10 @@ export async function createCheckoutSession(
         {
           price_data: {
             currency: 'gbp',
-            unit_amount: getPriceInPence(BASE_PRICE_GBP),
+            unit_amount: getPriceInPence(unitPrice_GBP),
             product_data: {
               name: `Job Listing — ${jobTitle}`,
-              description: 'Single job posting on iPlace Global (30 days)',
+              description,
             },
           },
           quantity: 1,

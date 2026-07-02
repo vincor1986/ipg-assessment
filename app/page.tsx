@@ -1,12 +1,17 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+
+const BASE_PRICE = 99;
 
 export default function CheckoutPage() {
   const [jobTitle, setJobTitle] = useState('');
   const [email, setEmail] = useState('');
+  const [billingPeriod, setBillingPeriod] = useState<"monthly" | "annual">("monthly");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const billingPrice = useMemo(() => billingPeriod === 'monthly' ? `${BASE_PRICE}` : `${BASE_PRICE * 10}`, [billingPeriod]);
 
   const handleCheckout = async () => {
     setIsLoading(true);
@@ -16,7 +21,7 @@ export default function CheckoutPage() {
       const res = await fetch('/api/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ jobTitle, email }),
+        body: JSON.stringify({ jobTitle, email, billingPeriod }),
       });
 
       if (!res.ok) {
@@ -34,16 +39,53 @@ export default function CheckoutPage() {
     }
   };
 
+  const billingDescription = useMemo(() => billingPeriod === "monthly" ? `£${billingPrice} · one-time · listed for 30 days` : `£${billingPrice} · one-time · listed for one year`, [billingPeriod, billingPrice]);
+
   return (
     <main className="min-h-screen flex items-center justify-center bg-gray-50 p-4">
       <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-8 w-full max-w-md">
         <div className="mb-6">
           <h1 className="text-2xl font-bold text-gray-900">Post a Job</h1>
-          <p className="text-sm text-gray-500 mt-1">
-            £99 · one-time · listed for 30 days
-          </p>
         </div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Duration
+            </label>
+        {/* Billing period selector */}
+        {/* AI-assisted */}
+        <div className="relative flex bg-gray-100 rounded-lg p-1 mb-6">
+          <div
+            className={`absolute top-1 bottom-1 w-[calc(50%-4px)] bg-white rounded-md shadow-sm border border-gray-200 transition-transform duration-200 ease-out ${
+              billingPeriod === "annual" ? "translate-x-full" : "translate-x-0"
+            }`}
+          />
+          <button
+            type="button"
+            onClick={() => setBillingPeriod("monthly")}
+            className={`relative z-10 flex-1 py-1.5 text-sm font-medium rounded-md transition-colors duration-200 ${
+              billingPeriod === "annual"
+                ? "text-gray-500 hover:text-gray-700"
+                : "text-gray-900"
+            }`}
+          >
+            30 days
+          </button>
+          <button
+            type="button"
+            onClick={() => setBillingPeriod("annual")}
+            className={`relative z-10 flex-1 py-1.5 text-sm font-medium rounded-md transition-colors duration-200 ${
+              billingPeriod === "annual"
+                ? "text-gray-900"
+                : "text-gray-500 hover:text-gray-700"
+            }`}
+          >
+            One year
+          </button>
+        </div>
+        {/* End of AI Assistance */}
 
+          <div className="mb-6 text-center text-sm font-medium text-gray-700">
+            {billingDescription}
+          </div>
         {error && (
           <div className="mb-4 p-3 bg-red-50 border border-red-200 text-red-700 rounded-lg text-sm">
             {error}
@@ -93,7 +135,7 @@ export default function CheckoutPage() {
               Processing…
             </>
           ) : (
-            'Checkout — £99'
+            `Checkout — £${billingPrice}.00`
           )}
         </button>
       </div>
