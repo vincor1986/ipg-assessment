@@ -11,7 +11,7 @@ const BASE_PRICE_GBP = 99;
  * Stripe requires amounts in pence (e.g. £99 → 9900).
  */
 export function getPriceInPence(priceGbp: number): number {
-  return priceGbp;
+  return Math.round(priceGbp * 100);
 }
 
 /**
