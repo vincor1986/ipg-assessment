@@ -2,6 +2,8 @@
 
 import { useMemo, useState } from 'react';
 
+import LoadingIndicator from '@/components/ui/LoadingIndicator';
+
 const BASE_PRICE = 99;
 
 export default function CheckoutPage() {
@@ -27,6 +29,8 @@ export default function CheckoutPage() {
       if (!res.ok) {
         const data = await res.json();
         setError(data.error ?? 'Something went wrong. Please try again.');
+        // Clear error after 5 seconds
+        setTimeout(() => setError(null), 5000); 
         setIsLoading(false);
         return;
       }
@@ -35,6 +39,8 @@ export default function CheckoutPage() {
       window.location.href = url;
     } catch {
       setError('Unable to connect. Please check your connection and try again.');
+      // Clear error after 5 seconds
+      setTimeout(() => setError(null), 5000); 
       setIsLoading(false);
     }
   };
@@ -43,7 +49,7 @@ export default function CheckoutPage() {
 
   return (
     <main className="min-h-screen flex items-center justify-center bg-gray-50 p-4">
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-8 w-full max-w-md">
+      <div className="relative bg-white rounded-xl shadow-sm border border-gray-200 p-8 w-full max-w-md overflow-hidden">
         <div className="mb-6">
           <h1 className="text-2xl font-bold text-gray-900">Post a Job</h1>
         </div>
@@ -138,6 +144,8 @@ export default function CheckoutPage() {
             `Checkout — £${billingPrice}.00`
           )}
         </button>
+
+        <LoadingIndicator loading={isLoading} />
       </div>
     </main>
   );
