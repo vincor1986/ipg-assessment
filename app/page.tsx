@@ -22,6 +22,7 @@ export default function CheckoutPage() {
       if (!res.ok) {
         const data = await res.json();
         setError(data.error ?? 'Something went wrong. Please try again.');
+        setIsLoading(false);
         return;
       }
 
@@ -29,6 +30,7 @@ export default function CheckoutPage() {
       window.location.href = url;
     } catch {
       setError('Unable to connect. Please check your connection and try again.');
+      setIsLoading(false);
     }
   };
 
